@@ -32,6 +32,10 @@ local camera_pos_x = 0
 local camera_pos_y = -200
 
 --trackgroup@camera_pos_x,camera_pos_y:camera_pos_xy
+
+---$checksection:カメラ位置を画面基準
+local camera_screen = false
+
 ---$track:視野幅, min = 0, max = 10000, step = 0.01, zero_label = 直投影, scale = 0.02
 local camera_fov = 100
 
@@ -118,7 +122,11 @@ local obj, tonumber, type, math = obj, tonumber, type, math;
 
 -- set anchors.
 obj.setanchor("ground_pos_x,ground_pos_y,ground_pos_z", 0, "arm", "color", 0x40ff00, "xyz");
-obj.setanchor("camera_pos_x,camera_pos_y", 0, "arm", "color", 0x4040ff);
+if camera_screen then
+	obj.setanchor("camera_pos_x,camera_pos_y", 0, "arm", "color", 0x4040ff, "screen");
+else
+	obj.setanchor("camera_pos_x,camera_pos_y", 0, "arm", "color", 0x4040ff);
+end
 obj.setanchor("pos_x,pos_y", 0, "line", "color", 0xff4040);
 
 --#region PI / normalize parameters.
@@ -132,6 +140,7 @@ obj.setanchor("pos_x,pos_y", 0, "line", "color", 0xff4040);
 		light_slope:	number?,
 		rotation:		number?,
 		camera_pos:		table? { x, y },
+		camera_screen:	boolean|number|nil,
 		camera_fov:		number?,
 		col:			number?,
 		col_alpha:		number?,
@@ -172,6 +181,7 @@ if type(PI.camera_pos) == "table" then
 	camera_pos_x = tonumber(PI.camera_pos[1]) or camera_pos_x;
 	camera_pos_y = tonumber(PI.camera_pos[2]) or camera_pos_y;
 end
+camera_screen = as_bool(PI.camera_screen, camera_screen);
 camera_fov = tonumber(PI.camera_fov) or camera_fov;
 col = tonumber(PI.col) or col;
 col_alpha = tonumber(PI.col_alpha) or col_alpha;
@@ -214,7 +224,7 @@ front_alpha = math.min(math.max(1 - front_alpha / 100, 0), 1);
 conic_blur = math.max(conic_blur / 100, 0);
 len = math.max(len, 0);
 tip_blur = math.min(math.max(math.floor(0.5 + tip_blur), 0), 2000);
-blend = ({
+local blend_mode = ({
 	[0] = "none", "add", "sub", "mul", "screen", "overlay",
 	"light", "dark", "brightness", "chroma", "shadow", "light_dark", "diff",
 	[100] = "alpha_add", [101] = "alpha_max", [102] = "alpha_sub", [103] = "alpha_add2", [104] = "rgba_add",
@@ -232,6 +242,35 @@ end
 --#endregion PI / normalize parameters.
 
 -- further calculation of parameters.
+if camera_screen then
+	local ox, oy, oz = obj.getvalue("pos");
+	ox, oy, oz = ox + obj.ox, oy + obj.oy, oz + obj.oz;
+	local cx, cy, cz = obj.getvalue("center");
+	cx, cy, cz = cx + obj.cx, cy + obj.cy, cz + obj.cz;
+	local sx, sy, sz = obj.getvalue("scale");
+	sx, sy, sz = sx * obj.sx, sy * obj.sy, sz * obj.sz;
+	local rx, ry, rz = obj.getvalue("angle");
+	rx, ry, rz = rx + obj.rx, ry + obj.ry, rz + obj.rz;
+	rx, ry, rz = 2 * math.pi * ((rx / 360) % 1), 2 * math.pi * ((ry / 360) % 1), 2 * math.pi * ((rz / 360) % 1);
+	local cos_x, sin_x, cos_y, sin_y, cos_z, sin_z =
+		math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz);
+	local nx, ny, nz = sin_y + cos_y, 0, cos_y - sin_y;
+	ny, nz = cos_x * ny - sin_x * nz, sin_x * ny + cos_x * nz;
+
+	if sx == 0 or sy == 0 or sz == 0 or nz == 0 then
+		camera_pos_x, camera_pos_y = 0, 0;
+	else
+		local x, y, z = camera_pos_x - ox, camera_pos_y - oy, 0;
+		z = -(nx * x + ny * y) / nz;
+		y, z = cos_x * y + sin_x * z, -sin_x * y + cos_x * z;
+		z, x = cos_y * z + sin_y * x, -sin_y * z + cos_y * x;
+		x, y = cos_z * x + sin_z * y, -sin_z * x + cos_z * y;
+		x, y, z = x / sx, y / sy, z / sz;
+		x, y, z = x + cx, y + cy, z + cz;
+
+		camera_pos_x, camera_pos_y = x, y;
+	end
+end
 local function normalize(x, y, z)
 	local l = (x ^ 2 + y ^ 2 + z ^ 2) ^ 0.5;
 	return x / l, y / l, z / l;
@@ -567,7 +606,7 @@ if draw then
 	obj.copybuffer("object", "tempbuffer");
 	obj.setoption("drawtarget", "framebuffer");
 	local prev_blend = obj.getoption("blend");
-	obj.setoption("blend", blend);
+	obj.setoption("blend", blend_mode);
 	obj.draw();
 	obj.setoption("blend", prev_blend);
 	obj.setoption("draw_state", false);
