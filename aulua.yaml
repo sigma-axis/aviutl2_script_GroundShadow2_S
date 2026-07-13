@@ -3,13 +3,13 @@ project:
   variables:
     NAME: GroundShadow2_S
     AUTHOR: σ軸
-    LEAST_AVIUTL_VERSION: "2005000"
-    LEAST_AVIUTL_VERSION_STRING: beta50
+    LEAST_AVIUTL_VERSION: "2005400"
+    LEAST_AVIUTL_VERSION_STRING: "2.0.54"
 
 package:
   id: GroundShadow2_S
   name: 影射影スクリプト GroundShadow2_S
-  version: v1.21-dev (for beta51)
+  version: v1.30-wip
   information: "{name} {version} by {AUTHOR}"
   script_sub_dir: ""
   uninstall_sub_folder_file: false

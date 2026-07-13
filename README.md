@@ -46,7 +46,7 @@
 
   http://spring-fragrance.mints.ne.jp/aviutl
 
-  - `beta51` で動作確認済み．
+  - `v2.1.0` で動作確認済み．
 
 ## 導入方法
 
@@ -398,11 +398,11 @@ AviUtl (無印) 版と AviUtl ExEdit2 版で指定方法が異なります．
 
 ##  次の改版予定
 
-- **v1.21 (for beta51)** (2026-??-??)
+- **v1.30** (2026-??-??)
 
   - AviUtl2 版で「影を別オブジェクトで描画」のチェックボックスを，中間点毎に可変なタイプに置き換え．
 
-  - AviUtl2 beta51 で動作確認．
+  - AviUtl ExEdit2 version 2.1.0 で動作確認．
 
 ##  改版履歴
 

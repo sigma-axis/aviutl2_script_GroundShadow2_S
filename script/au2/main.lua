@@ -390,10 +390,11 @@ if edge_blur > 0 then
 	if f > 0 then
 		obj.setoption("drawtarget", "tempbuffer", obj.w, obj.h);
 		obj.draw(0, 0, 0, 1, 1 - f);
+		local prev_blend = obj.getoption("blend");
 		obj.setoption("blend", "rgba_add");
 		obj.effect("ぼかし", "範囲", 1);
 		obj.draw(0, 0, 0, 1, f);
-		obj.setoption("blend");
+		obj.setoption("blend", prev_blend);
 		obj.copybuffer("object", "tempbuffer");
 	end
 end
@@ -565,9 +566,10 @@ if draw then
 	-- draw only the shadow.
 	obj.copybuffer("object", "tempbuffer");
 	obj.setoption("drawtarget", "framebuffer");
+	local prev_blend = obj.getoption("blend");
 	obj.setoption("blend", blend);
 	obj.draw();
-	obj.setoption("blend");
+	obj.setoption("blend", prev_blend);
 	obj.setoption("draw_state", false);
 
 	obj.setoption("drawtarget", "tempbuffer", w, h);
@@ -578,7 +580,9 @@ end
 if front_alpha > 0 then
 	-- combine the images.
 	obj.copybuffer("object", cache_name_obj);
-	obj.setoption("blend");
+	local prev_blend = obj.getoption("blend");
+	obj.setoption("blend", "none");
 	obj.draw(x2, y2, 0, 1, front_alpha);
+	obj.setoption("blend", prev_blend);
 end
 obj.copybuffer("object", "tempbuffer");
