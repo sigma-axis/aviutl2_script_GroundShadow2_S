@@ -180,7 +180,7 @@ local function vanishing_pts(camera_pos, camera_fov, dx, dy, dz)
 	end
 end
 
-local function GroundShadow2_S(ground_angle, light_angle, light_slope, rotation, col, col_alpha, ground_pos, camera_pos, camera_fov, alpha, front_alpha, conic_blur, edge_blur, len, tip_blur, pos, draw, blend, quality, max_w, max_h)
+local function GroundShadow2_S(ground_angle, light_angle, light_slope, rotation, col, col_alpha, ground_pos, camera_pos, camera_screen, camera_fov, alpha, front_alpha, conic_blur, edge_blur, len, tip_blur, pos, draw, blend, quality, max_w, max_h)
 	-- default parameters.
 	ground_angle = tonumber(ground_angle) or 0;
 	light_angle = tonumber(light_angle) or -45;
@@ -190,6 +190,7 @@ local function GroundShadow2_S(ground_angle, light_angle, light_slope, rotation,
 	col_alpha = tonumber(col_alpha) or 100;
 	ground_pos = ground_pos or { 0, 200, 0 };
 	camera_pos = camera_pos or { 0, -200 };
+	if type(camera_screen) ~= "boolean" then camera_screen = false end
 	camera_fov = tonumber(camera_fov) or 100;
 	alpha = tonumber(alpha) or 50;
 	front_alpha = tonumber(front_alpha) or 0;
@@ -231,6 +232,33 @@ local function GroundShadow2_S(ground_angle, light_angle, light_slope, rotation,
 	end
 
 	-- further calculation of parameters.
+	if camera_screen then
+		local ox, oy, oz = obj.x + obj.ox, obj.y + obj.oy, obj.z + obj.oz;
+		local sx, sy, sz = 1, obj.getvalue("aspect"), obj.zoom * obj.getvalue("zoom") / 100;
+		sx, sy =
+			sz * math.min(1, 1 - sy) * math.min(1, 1 - obj.aspect),
+			sz * math.min(1, 1 + sy) * math.min(1, 1 + obj.aspect);
+		local rx, ry, rz = obj.rx, obj.ry, obj.rz;
+		rx, ry, rz = 2 * math.pi * ((rx / 360) % 1), 2 * math.pi * ((ry / 360) % 1), 2 * math.pi * ((rz / 360) % 1);
+		local cos_x, sin_x, cos_y, sin_y, cos_z, sin_z =
+			math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz);
+		local nx, ny, nz = sin_y + cos_y, 0, cos_y - sin_y;
+		ny, nz = cos_x * ny - sin_x * nz, sin_x * ny + cos_x * nz;
+
+		if sx == 0 or sy == 0 or sz == 0 or nz == 0 then
+			camera_pos[1], camera_pos[2] = 0, 0;
+		else
+			local x, y, z = camera_pos[1] - ox, camera_pos[2] - oy, 0;
+			z = -(nx * x + ny * y) / nz;
+			y, z = cos_x * y + sin_x * z, -sin_x * y + cos_x * z;
+			z, x = cos_y * z + sin_y * x, -sin_y * z + cos_y * x;
+			x, y = cos_z * x + sin_z * y, -sin_z * x + cos_z * y;
+			x, y, z = x / sx, y / sy, z / sz;
+			x, y, z = x + obj.cx, y + obj.cy, z + obj.cz;
+
+			camera_pos[1], camera_pos[2] = x, y;
+		end
+	end
 	local w, h = obj.getpixel();
 	local cos_rot, sin_rot = math.cos(rotation), math.sin(rotation);
 	local g_nx, g_ny, g_nz, g_nw = 0, math.cos(ground_angle), math.sin(ground_angle); -- defines the plane of the ground.
