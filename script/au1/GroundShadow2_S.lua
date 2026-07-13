@@ -246,7 +246,7 @@ local function GroundShadow2_S(ground_angle, light_angle, light_slope, rotation,
 		ny, nz = cos_x * ny - sin_x * nz, sin_x * ny + cos_x * nz;
 
 		if sx == 0 or sy == 0 or sz == 0 or nz == 0 then
-			camera_pos[1], camera_pos[2] = 0, 0;
+			camera_pos[1], camera_pos[2], camera_fov = 0, 0, 0;
 		else
 			local x, y, z = camera_pos[1] - ox, camera_pos[2] - oy, 0;
 			z = -(nx * x + ny * y) / nz;

@@ -122,11 +122,8 @@ local obj, tonumber, type, math = obj, tonumber, type, math;
 
 -- set anchors.
 obj.setanchor("ground_pos_x,ground_pos_y,ground_pos_z", 0, "arm", "color", 0x40ff00, "xyz");
-if camera_screen then
-	obj.setanchor("camera_pos_x,camera_pos_y", 0, "arm", "color", 0x4040ff, "screen");
-else
-	obj.setanchor("camera_pos_x,camera_pos_y", 0, "arm", "color", 0x4040ff);
-end
+obj.setanchor("camera_pos_x,camera_pos_y", 0, "arm", "color", 0x4040ff,
+	unpack(camera_screen and { "screen" } or {}));
 obj.setanchor("pos_x,pos_y", 0, "line", "color", 0xff4040);
 
 --#region PI / normalize parameters.
@@ -258,7 +255,7 @@ if camera_screen then
 	ny, nz = cos_x * ny - sin_x * nz, sin_x * ny + cos_x * nz;
 
 	if sx == 0 or sy == 0 or sz == 0 or nz == 0 then
-		camera_pos_x, camera_pos_y = 0, 0;
+		camera_pos_x, camera_pos_y, camera_fov = 0, 0, 0;
 	else
 		local x, y, z = camera_pos_x - ox, camera_pos_y - oy, 0;
 		z = -(nx * x + ny * y) / nz;
