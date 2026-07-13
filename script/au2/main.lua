@@ -32,7 +32,6 @@ local camera_pos_x = 0
 local camera_pos_y = -200
 
 --trackgroup@camera_pos_x,camera_pos_y:camera_pos_xy
-
 ---$checksection:カメラ位置を画面基準
 local camera_screen = false
 
