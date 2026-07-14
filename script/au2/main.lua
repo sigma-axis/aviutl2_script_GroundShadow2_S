@@ -25,6 +25,9 @@ local ground_pos_y = 200
 local ground_pos_z = 0
 
 --trackgroup@ground_pos_x,ground_pos_y,ground_pos_z:ground_pos_xyz
+---$checksection:地面位置を画面基準
+local ground_screen = false
+
 ---$track:カメラ位置X, min = -4000, max = 4000, step = 0.01, scale = 0.25
 local camera_pos_x = 0
 
@@ -120,7 +123,8 @@ local pos = {}
 local obj, tonumber, type, math = obj, tonumber, type, math;
 
 -- set anchors.
-obj.setanchor("ground_pos_x,ground_pos_y,ground_pos_z", 0, "arm", "color", 0x40ff00, "xyz");
+obj.setanchor("ground_pos_x,ground_pos_y,ground_pos_z", 0, "arm", "color", 0x40ff00, "xyz",
+	unpack(ground_screen and { "screen" } or {}));
 obj.setanchor("camera_pos_x,camera_pos_y", 0, "arm", "color", 0x4040ff,
 	unpack(camera_screen and { "screen" } or {}));
 obj.setanchor("pos_x,pos_y", 0, "line", "color", 0xff4040);
@@ -131,6 +135,7 @@ obj.setanchor("pos_x,pos_y", 0, "line", "color", 0xff4040);
 --[==[
 	PI = {
 		ground_pos:		table? { x, y, z },
+		ground_screen:	boolean|number|nil,
 		ground_angle:	number?,
 		light_angle:	number?,
 		light_slope:	number?,
@@ -167,6 +172,7 @@ if type(PI.ground_pos) == "table" then
 	ground_pos_y = tonumber(PI.ground_pos[2]) or ground_pos_y;
 	ground_pos_z = tonumber(PI.ground_pos[3]) or ground_pos_z;
 end
+ground_screen = as_bool(PI.ground_screen, ground_screen);
 ground_angle = tonumber(PI.ground_angle) or ground_angle;
 light_angle = tonumber(PI.light_angle) or light_angle;
 light_slope = tonumber(PI.light_slope) or light_slope;
@@ -238,7 +244,7 @@ end
 --#endregion PI / normalize parameters.
 
 -- further calculation of parameters.
-if camera_screen then
+if ground_screen or camera_screen then
 	local ox, oy, oz = obj.getvalue("pos");
 	ox, oy, oz = ox + obj.ox, oy + obj.oy, oz + obj.oz;
 	local cx, cy, cz = obj.getvalue("center");
@@ -250,21 +256,38 @@ if camera_screen then
 	rx, ry, rz = 2 * math.pi * ((rx / 360) % 1), 2 * math.pi * ((ry / 360) % 1), 2 * math.pi * ((rz / 360) % 1);
 	local cos_x, sin_x, cos_y, sin_y, cos_z, sin_z =
 		math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz);
-	local nx, ny, nz = sin_y + cos_y, 0, cos_y - sin_y;
-	ny, nz = cos_x * ny - sin_x * nz, sin_x * ny + cos_x * nz;
 
-	if sx == 0 or sy == 0 or sz == 0 or nz == 0 then
-		camera_pos_x, camera_pos_y, camera_fov = 0, 0, 0;
-	else
-		local x, y, z = camera_pos_x - ox, camera_pos_y - oy, 0;
-		z = -(nx * x + ny * y) / nz;
-		y, z = cos_x * y + sin_x * z, -sin_x * y + cos_x * z;
-		z, x = cos_y * z + sin_y * x, -sin_y * z + cos_y * x;
-		x, y = cos_z * x + sin_z * y, -sin_z * x + cos_z * y;
-		x, y, z = x / sx, y / sy, z / sz;
-		x, y, z = x + cx, y + cy, z + cz;
+	if ground_screen then
+		if sx == 0 or sy == 0 or sz == 0 then
+			ground_pos_x, ground_pos_y, ground_pos_z = 0, 0, 0;
+		else
+			local x, y, z = ground_pos_x - ox, ground_pos_y - oy, ground_pos_z - oz;
+			y, z = cos_x * y + sin_x * z, -sin_x * y + cos_x * z;
+			z, x = cos_y * z + sin_y * x, -sin_y * z + cos_y * x;
+			x, y = cos_z * x + sin_z * y, -sin_z * x + cos_z * y;
+			x, y, z = x / sx, y / sy, z / sz;
+			x, y, z = x + cx, y + cy, z + cz;
 
-		camera_pos_x, camera_pos_y = x, y;
+			ground_pos_x, ground_pos_y, ground_pos_z = x, y, z;
+		end
+	end
+	if camera_screen then
+		local nx, ny, nz = sin_y + cos_y, 0, cos_y - sin_y;
+		ny, nz = cos_x * ny - sin_x * nz, sin_x * ny + cos_x * nz;
+
+		if sx == 0 or sy == 0 or sz == 0 or nz == 0 then
+			camera_pos_x, camera_pos_y, camera_fov = 0, 0, 0;
+		else
+			local x, y, z = camera_pos_x - ox, camera_pos_y - oy, 0;
+			z = -(nx * x + ny * y) / nz;
+			y, z = cos_x * y + sin_x * z, -sin_x * y + cos_x * z;
+			z, x = cos_y * z + sin_y * x, -sin_y * z + cos_y * x;
+			x, y = cos_z * x + sin_z * y, -sin_z * x + cos_z * y;
+			x, y, z = x / sx, y / sy, z / sz;
+			x, y, z = x + cx, y + cy, z + cz;
+
+			camera_pos_x, camera_pos_y = x, y;
+		end
 	end
 end
 local function normalize(x, y, z)
