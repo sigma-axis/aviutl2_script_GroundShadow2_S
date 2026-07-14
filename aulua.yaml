@@ -9,7 +9,7 @@ project:
 package:
   id: GroundShadow2_S
   name: 影射影スクリプト GroundShadow2_S
-  version: v1.31-wip
+  version: v1.31
   information: "{name} {version} by {AUTHOR}"
   script_sub_dir: ""
   uninstall_sub_folder_file: false
