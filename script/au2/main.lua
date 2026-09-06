@@ -1,4 +1,5 @@
 --information:GroundShadow2_S ${PACKAGE_VERSION} by ${AUTHOR}
+---$nolang: script_name
 ---$script_tips:影を立体的に地面や壁へ落とします．
 --label:装飾
 --filter
@@ -120,6 +121,7 @@ local max_w = 2000
 ---$track:画像最大高さ, min = 1024, max = 16384, step = 1, scale = 0.125
 local max_h = 2000
 
+---$nolang: name
 ---$tips:PI = {
 ---     :  ground_pos: table? { x, y, z },
 ---     :  ground_screen: boolean|number|nil,
