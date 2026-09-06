@@ -94,6 +94,7 @@ local draw = false
 ---差分 = 12
 local blend = 0
 
+--hide@blend:draw==0
 --group:その他,false
 ---$track:精度, min = 1, max = 9801, step = 1
 local quality = 529
