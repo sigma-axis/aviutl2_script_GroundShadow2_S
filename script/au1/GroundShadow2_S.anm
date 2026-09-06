@@ -27,6 +27,8 @@ https://mit-license.org/
 -- VERSION: ${ver}
 --
 
+-- https://github.com/sigma-axis/aviutl2_script_GroundShadow2_S
+
 --track0:地面角度,-180,180,0,0.01
 --track1:光源角度,-180,180,-45,0.01
 --track2:光源傾斜,-800,800,0,0.01

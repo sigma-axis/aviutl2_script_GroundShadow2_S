@@ -3,6 +3,7 @@ project:
   variables:
     NAME: GroundShadow2_S
     AUTHOR: σ軸
+    PUBLISH_PAGE: https://github.com/sigma-axis/aviutl2_script_GroundShadow2_S
     LEAST_AVIUTL_VERSION: "2010800"
     LEAST_AVIUTL_VERSION_STRING: "2.1.8"
 
