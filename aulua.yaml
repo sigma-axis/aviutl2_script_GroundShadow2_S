@@ -9,7 +9,7 @@ project:
 package:
   id: GroundShadow2_S
   name: 影射影スクリプト GroundShadow2_S
-  version: v1.31
+  version: v1.32-wip
   information: "{name} {version} by {AUTHOR}"
   script_sub_dir: ""
   uninstall_sub_folder_file: false
@@ -34,8 +34,6 @@ package:
       dest: Script/{id}/README.md
     - src: LICENSE
       dest: Script/{id}/LICENSE
-    - src: Tooltip.aul2
-      dest: Language/Default.{id}.aul2
   file_name: package.au2pkg.zip
 
 build:
@@ -46,3 +44,9 @@ scripts:
     sources:
       - path: script/au2/preamble.lua
       - path: script/au2/main.lua
+
+language:
+  files:
+    - path: build/Default.GroundShadow2_S.aul2
+      text: false
+      tooltip: true

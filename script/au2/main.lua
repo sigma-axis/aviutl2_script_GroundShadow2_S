@@ -1,13 +1,17 @@
 --information:GroundShadow2_S ${PACKAGE_VERSION} by ${AUTHOR}
+---$script_tips:影を立体的に地面や壁へ落とします．
 --label:装飾
 --filter
 --require:${LEAST_AVIUTL_VERSION}
+---$tips:影の射影先の平面の角度，正で上り坂，0 で水平，負で下り坂．
 ---$track:地面角度, min = -1800, max = 1800, step = 0.01, zero_label = 水平, scale = 0.1
 local ground_angle = 0
 
+---$tips:光源の上下方向の角度，正で下手前から上奥，0 で水平，負で上手前から下奥．
 ---$track:光源角度, min = -1800, max = 1800, step = 0.01, zero_label = 水平, scale = 0.1
 local light_angle = -45
 
+---$tips:光源の左右方向の角度，正で左手前から右奥，0 で水平，負で右手前から左奥．
 ---$track:光源傾斜, min = -1600, max = 1600, step = 0.01, scale = 0.125
 local light_slope = 0
 
@@ -15,12 +19,15 @@ local light_slope = 0
 local rotation = 0
 
 --group:配置,true
+---$tips:緑のアンカー線
 ---$track:地面位置X, min = -4000, max = 4000, step = 0.01, scale = 0.25
 local ground_pos_x = 0
 
+---$tips:緑のアンカー線
 ---$track:地面位置Y, min = -4000, max = 4000, step = 0.01, scale = 0.25
 local ground_pos_y = 200
 
+---$tips:緑のアンカー線
 ---$track:地面位置Z, min = -4000, max = 4000, step = 0.01, scale = 0.25
 local ground_pos_z = 0
 
@@ -28,9 +35,11 @@ local ground_pos_z = 0
 ---$checksection:地面位置を画面基準
 local ground_screen = false
 
+---$tips:青のアンカー線
 ---$track:カメラ位置X, min = -4000, max = 4000, step = 0.01, scale = 0.25
 local camera_pos_x = 0
 
+---$tips:青のアンカー線
 ---$track:カメラ位置Y, min = -4000, max = 4000, step = 0.01, scale = 0.25
 local camera_pos_y = -200
 
@@ -62,15 +71,19 @@ local alpha = 50
 local front_alpha = 0
 
 --group:ぼかし設定,false
+---$tips:地面との距離に応じたぼかし，拡散角度の tan 値を % 単位で指定．
 ---$track:光分散, min = 0, max = 70, step = 0.001
 local conic_blur = 5
 
+---$tips:地面との距離に依存しないぼかし，ピクセル数で指定．
 ---$track:境界ぼかし, min = 0, max = 500, step = 0.01
 local edge_blur = 4
 
+---$tips:足元付近の影のみを描画，範囲をピクセル数で指定．
 ---$track:影の範囲, min = 0, max = 4000, step = 0.1, zero_label = 全体, scale = 0.25
 local len = 0
 
+---$tips:「影の範囲」の境界部分のぼかし幅
 ---$track:先端ぼかし, min = 0, max = 2000, step = 1, scale = 0.25
 local tip_blur = 0
 
@@ -78,6 +91,7 @@ local tip_blur = 0
 ---$checksection:影を別オブジェクトで描画
 local draw = false
 
+---$tips:「影を別オブジェクトで描画」時のみ有効．
 ---$select:合成モード
 ---通常 = 0
 ---加算 = 1
@@ -96,6 +110,7 @@ local blend = 0
 
 --hide@blend:draw==0
 --group:その他,false
+---$tips:「光分散」の計算のサンプル数．指定値を超えない最大の奇数の平方が実効値．
 ---$track:精度, min = 1, max = 9801, step = 1
 local quality = 529
 
@@ -105,6 +120,31 @@ local max_w = 2000
 ---$track:画像最大高さ, min = 1024, max = 16384, step = 1, scale = 0.125
 local max_h = 2000
 
+---$tips:PI = {
+---     :  ground_pos: table? { x, y, z },
+---     :  ground_screen: boolean|number|nil,
+---     :  ground_angle: number?,
+---     :  light_angle: number?,
+---     :  light_slope: number?,
+---     :  rotation: number?,
+---     :  camera_pos: table? { x, y },
+---     :  camera_screen: boolean|number|nil,
+---     :  camera_fov: number?,
+---     :  col: number?,
+---     :  col_alpha: number?,
+---     :  alpha: number?,
+---     :  front_alpha: number?,
+---     :  conic_blur: number?,
+---     :  edge_blur: number?,
+---     :  len: number?,
+---     :  tip_blur: number?,
+---     :  pos: table? { x, y },
+---     :  draw: boolean|number|nil,
+---     :  blend: string?,
+---     :  quality: number?,
+---     :  max_w: number?,
+---     :  max_h: number?,
+---     :}
 ---$value:PI
 local PI = {}
 
@@ -133,33 +173,6 @@ obj.setanchor("pos_x,pos_y", 0, "line", "color", 0xff4040);
 --#region PI / normalize parameters.
 
 -- take parameters.
---[==[
-	PI = {
-		ground_pos:		table? { x, y, z },
-		ground_screen:	boolean|number|nil,
-		ground_angle:	number?,
-		light_angle:	number?,
-		light_slope:	number?,
-		rotation:		number?,
-		camera_pos:		table? { x, y },
-		camera_screen:	boolean|number|nil,
-		camera_fov:		number?,
-		col:			number?,
-		col_alpha:		number?,
-		alpha:			number?,
-		front_alpha:	number?,
-		conic_blur:		number?,
-		edge_blur:		number?,
-		len:			number?,
-		tip_blur:		number?,
-		pos:			table? { x, y },
-		draw:			boolean|number|nil,
-		blend:			string?,
-		quality:		number?,
-		max_w:			number?,
-		max_h:			number?,
-	}
---]==]
 local function as_bool(t, v)
 	if type(t) == "boolean" then return t;
 	elseif type(t) == "number" then return t ~= 0;
