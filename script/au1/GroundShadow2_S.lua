@@ -225,13 +225,14 @@ local function GroundShadow2_S(ground_angle, light_angle, light_slope, rotation,
 	if draw then
 		if type(blend) == "string" then
 			local name2num = {
+				["元の合成モード"] = -1,
 				["通常"] = 0, ["加算"] = 1, ["減算"] = 2, ["乗算"] = 3, ["スクリーン"] = 4, ["オーバーレイ"] = 5,
 				["比較(明)"] = 6, ["比較(暗)"] = 7, ["輝度"] = 8, ["色差"] = 9,
 				["陰影"] = 10, ["明暗"] = 11, ["差分"] = 12,
 				["alpha_add"] = "alpha_add", ["alpha_max"] = "alpha_max", ["alpha_sub"] = "alpha_sub", ["alpha_add2"] = "alpha_add2",
 			};
-			blend = name2num[blend] or 0;
-		elseif type(blend) ~= "number" then blend = 0 end
+			blend = name2num[blend] or -1;
+		elseif type(blend) ~= "number" then blend = -1 end
 	end
 
 	-- further calculation of parameters.
@@ -532,7 +533,9 @@ local function GroundShadow2_S(ground_angle, light_angle, light_slope, rotation,
 		-- draw only the shadow.
 		obj.copybuffer("obj", "tmp");
 		obj.setoption("drawtarget", "framebuffer");
-		obj.setoption("blend", blend, "force");
+		if blend >= 0 then
+			obj.setoption("blend", blend, "force");
+		end
 		obj.draw();
 		obj.setoption("blend", 0);
 		obj.setoption("draw_state", false);
