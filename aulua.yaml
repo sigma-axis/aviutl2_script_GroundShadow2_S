@@ -4,13 +4,13 @@ project:
     NAME: GroundShadow2_S
     AUTHOR: σ軸
     PUBLISH_PAGE: https://github.com/sigma-axis/aviutl2_script_GroundShadow2_S
-    LEAST_AVIUTL_VERSION: "2010800"
-    LEAST_AVIUTL_VERSION_STRING: "2.1.8"
+    LEAST_AVIUTL_VERSION: "2010900"
+    LEAST_AVIUTL_VERSION_STRING: "2.1.9"
 
 package:
   id: GroundShadow2_S
   name: 影射影スクリプト GroundShadow2_S
-  version: v1.32
+  version: v1.40-wip
   information: "{name} {version} by {AUTHOR}"
   script_sub_dir: ""
   uninstall_sub_folder_file: false

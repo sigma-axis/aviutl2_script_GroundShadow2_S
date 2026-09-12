@@ -94,6 +94,7 @@ local draw = false
 
 ---$tips:「影を別オブジェクトで描画」時のみ有効．
 ---$select:合成モード
+---元の合成モード = -1
 ---通常 = 0
 ---加算 = 1
 ---減算 = 2
@@ -107,7 +108,7 @@ local draw = false
 ---陰影 = 10
 ---明暗 = 11
 ---差分 = 12
-local blend = 0
+local blend = -1
 
 --hide@blend:draw==0
 --group:その他,false
@@ -218,6 +219,7 @@ end
 draw = as_bool(PI.draw, draw);
 if type(PI.blend) == "string" then
 	local name2num = {
+		["元の合成モード"] = -1,
 		["通常"] = 0, ["加算"] = 1, ["減算"] = 2, ["乗算"] = 3, ["スクリーン"] = 4, ["オーバーレイ"] = 5,
 		["比較(明)"] = 6, ["比較(暗)"] = 7, ["輝度"] = 8, ["色差"] = 9,
 		["陰影"] = 10, ["明暗"] = 11, ["差分"] = 12,
@@ -246,7 +248,7 @@ local blend_mode = ({
 	[0] = "none", "add", "sub", "mul", "screen", "overlay",
 	"light", "dark", "brightness", "chroma", "shadow", "light_dark", "diff",
 	[100] = "alpha_add", [101] = "alpha_max", [102] = "alpha_sub", [103] = "alpha_add2", [104] = "rgba_add",
-})[blend] or "none";
+})[blend] or nil;
 quality = math.floor((math.max(quality, 1) ^ 0.5 - 1) / 2);
 if obj.getinfo("filter") then
 	max_w = obj.w;
@@ -641,7 +643,9 @@ if draw then
 	obj.copybuffer("object", "tempbuffer");
 	obj.setoption("drawtarget", "framebuffer");
 	local prev_blend = obj.getoption("blend");
-	obj.setoption("blend", blend_mode);
+	if blend_mode ~= nil then
+		obj.setoption("blend", blend_mode, "force");
+	end
 	obj.draw();
 	obj.setoption("blend", prev_blend);
 	obj.setoption("draw_state", false);
