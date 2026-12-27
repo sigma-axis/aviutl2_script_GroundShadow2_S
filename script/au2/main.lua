@@ -151,16 +151,18 @@ local max_h = 2000
 ---$value:PI
 local PI = {}
 
---group:互換対応(将来削除予定),false
 ---$value:地面位置
 local ground_pos = {}
 
+--hide@ground_pos
 ---$value:カメラ位置
 local camera_pos = {}
 
+--hide@camera_pos
 ---$value:影位置移動
 local pos = {}
 
+--hide@pos
 --[[pixelshader@proj_blur:
 ---$include "proj_blur.hlsl"
 ]]
