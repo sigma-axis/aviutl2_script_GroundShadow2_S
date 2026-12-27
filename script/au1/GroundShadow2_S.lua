@@ -534,7 +534,7 @@ local function GroundShadow2_S(ground_angle, light_angle, light_slope, rotation,
 		-- draw only the shadow.
 		obj.copybuffer("obj", "tmp");
 		obj.setoption("drawtarget", "framebuffer");
-		if blend >= 0 then
+		if type(blend) ~= "number" or blend >= 0 then
 			obj.setoption("blend", blend, "force");
 		end
 		obj.draw();

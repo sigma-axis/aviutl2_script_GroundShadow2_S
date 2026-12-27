@@ -226,7 +226,6 @@ if type(PI.blend) == "string" then
 		["通常"] = 0, ["加算"] = 1, ["減算"] = 2, ["乗算"] = 3, ["スクリーン"] = 4, ["オーバーレイ"] = 5,
 		["比較(明)"] = 6, ["比較(暗)"] = 7, ["輝度"] = 8, ["色差"] = 9,
 		["陰影"] = 10, ["明暗"] = 11, ["差分"] = 12,
-		["alpha_add"] = 100, ["alpha_max"] = 101, ["alpha_sub"] = 102, ["alpha_add2"] = 103, ["rgba_add"] = 104,
 	};
 	blend = name2num[PI.blend] ?? blend;
 end
@@ -250,7 +249,6 @@ tip_blur = math.min(math.max(math.floor(0.5 + tip_blur), 0), 2000);
 const blend_mode = ({
 	[0] = "none", "add", "sub", "mul", "screen", "overlay",
 	"light", "dark", "brightness", "chroma", "shadow", "light_dark", "diff",
-	[100] = "alpha_add", [101] = "alpha_max", [102] = "alpha_sub", [103] = "alpha_add2", [104] = "rgba_add",
 })[blend];
 quality = math.floor((math.max(quality, 1) ^ 0.5 - 1) / 2);
 if obj.getinfo("filter") then
