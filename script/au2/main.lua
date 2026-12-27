@@ -164,72 +164,73 @@ local pos = {}
 --[[pixelshader@proj_blur:
 ---$include "proj_blur.hlsl"
 ]]
-local obj, tonumber, type, math = obj, tonumber, type, math;
+const obj, tonumber, type, math, assert = obj, tonumber, type, math, assert;
 
 -- set anchors.
-obj.setanchor("ground_pos_x,ground_pos_y,ground_pos_z", 0, "arm", "color", 0x40ff00, "xyz",
-	unpack(ground_screen and { "screen" } or {}));
-obj.setanchor("camera_pos_x,camera_pos_y", 0, "arm", "color", 0x4040ff,
-	unpack(camera_screen and { "screen" } or {}));
-obj.setanchor("pos_x,pos_y", 0, "line", "color", 0xff4040);
+if obj.getoption("gui") then
+	obj.setanchor("ground_pos_x,ground_pos_y,ground_pos_z", 0, "arm", "color", 0x40ff00, "xyz",
+		unpack(ground_screen ? { "screen" } : {}));
+	obj.setanchor("camera_pos_x,camera_pos_y", 0, "arm", "color", 0x4040ff,
+		unpack(camera_screen ? { "screen" } : {}));
+	obj.setanchor("pos_x,pos_y", 0, "line", "color", 0xff4040);
+end
 
 --#region PI / normalize parameters.
 
 -- take parameters.
-local function as_bool(t, v)
-	if type(t) == "boolean" then return t;
-	elseif type(t) == "number" then return t ~= 0;
-	else return v end
+const function as_bool(t, v)
+	return type(t) == "boolean" ? t :
+		type(t) == "number" ? t ~= 0 : v;
 end
-ground_pos_x = ground_pos[1] or ground_pos_x;
-ground_pos_y = ground_pos[2] or ground_pos_y;
-ground_pos_z = ground_pos[3] or ground_pos_z;
+ground_pos_x = ground_pos[1] ?? ground_pos_x;
+ground_pos_y = ground_pos[2] ?? ground_pos_y;
+ground_pos_z = ground_pos[3] ?? ground_pos_z;
 if type(PI.ground_pos) == "table" then
-	ground_pos_x = tonumber(PI.ground_pos[1]) or ground_pos_x;
-	ground_pos_y = tonumber(PI.ground_pos[2]) or ground_pos_y;
-	ground_pos_z = tonumber(PI.ground_pos[3]) or ground_pos_z;
+	ground_pos_x = tonumber(PI.ground_pos[1]) ?? ground_pos_x;
+	ground_pos_y = tonumber(PI.ground_pos[2]) ?? ground_pos_y;
+	ground_pos_z = tonumber(PI.ground_pos[3]) ?? ground_pos_z;
 end
 ground_screen = as_bool(PI.ground_screen, ground_screen);
-ground_angle = tonumber(PI.ground_angle) or ground_angle;
-light_angle = tonumber(PI.light_angle) or light_angle;
-light_slope = tonumber(PI.light_slope) or light_slope;
-rotation = tonumber(PI.rotation) or rotation;
-camera_pos_x = camera_pos[1] or camera_pos_x;
-camera_pos_y = camera_pos[2] or camera_pos_y;
+ground_angle = tonumber(PI.ground_angle) ?? ground_angle;
+light_angle = tonumber(PI.light_angle) ?? light_angle;
+light_slope = tonumber(PI.light_slope) ?? light_slope;
+rotation = tonumber(PI.rotation) ?? rotation;
+camera_pos_x = camera_pos[1] ?? camera_pos_x;
+camera_pos_y = camera_pos[2] ?? camera_pos_y;
 if type(PI.camera_pos) == "table" then
-	camera_pos_x = tonumber(PI.camera_pos[1]) or camera_pos_x;
-	camera_pos_y = tonumber(PI.camera_pos[2]) or camera_pos_y;
+	camera_pos_x = tonumber(PI.camera_pos[1]) ?? camera_pos_x;
+	camera_pos_y = tonumber(PI.camera_pos[2]) ?? camera_pos_y;
 end
 camera_screen = as_bool(PI.camera_screen, camera_screen);
-camera_fov = tonumber(PI.camera_fov) or camera_fov;
-col = tonumber(PI.col) or col;
-col_alpha = tonumber(PI.col_alpha) or col_alpha;
-alpha = tonumber(PI.alpha) or alpha;
-front_alpha = tonumber(PI.front_alpha) or front_alpha;
-conic_blur = tonumber(PI.conic_blur) or conic_blur;
-edge_blur = tonumber(PI.edge_blur) or edge_blur;
-len = tonumber(PI.len) or len;
-tip_blur = tonumber(PI.tip_blur) or tip_blur;
-pos_x = pos[1] or pos_x;
-pos_y = pos[2] or pos_y;
+camera_fov = tonumber(PI.camera_fov) ?? camera_fov;
+col = tonumber(PI.col) ?? col;
+col_alpha = tonumber(PI.col_alpha) ?? col_alpha;
+alpha = tonumber(PI.alpha) ?? alpha;
+front_alpha = tonumber(PI.front_alpha) ?? front_alpha;
+conic_blur = tonumber(PI.conic_blur) ?? conic_blur;
+edge_blur = tonumber(PI.edge_blur) ?? edge_blur;
+len = tonumber(PI.len) ?? len;
+tip_blur = tonumber(PI.tip_blur) ?? tip_blur;
+pos_x = pos[1] ?? pos_x;
+pos_y = pos[2] ?? pos_y;
 if type(PI.pos) == "table" then
-	pos_x = tonumber(PI.pos[1]) or pos_x;
-	pos_y = tonumber(PI.pos[2]) or pos_y;
+	pos_x = tonumber(PI.pos[1]) ?? pos_x;
+	pos_y = tonumber(PI.pos[2]) ?? pos_y;
 end
 draw = as_bool(PI.draw, draw);
 if type(PI.blend) == "string" then
-	local name2num = {
+	const name2num = {
 		["元の合成モード"] = -1,
 		["通常"] = 0, ["加算"] = 1, ["減算"] = 2, ["乗算"] = 3, ["スクリーン"] = 4, ["オーバーレイ"] = 5,
 		["比較(明)"] = 6, ["比較(暗)"] = 7, ["輝度"] = 8, ["色差"] = 9,
 		["陰影"] = 10, ["明暗"] = 11, ["差分"] = 12,
 		["alpha_add"] = 100, ["alpha_max"] = 101, ["alpha_sub"] = 102, ["alpha_add2"] = 103, ["rgba_add"] = 104,
 	};
-	blend = name2num[PI.blend] or blend;
+	blend = name2num[PI.blend] ?? blend;
 end
-quality = tonumber(PI.quality) or quality;
-max_w = tonumber(PI.max_w) or max_w;
-max_h = tonumber(PI.max_h) or max_h;
+quality = tonumber(PI.quality) ?? quality;
+max_w = tonumber(PI.max_w) ?? max_w;
+max_h = tonumber(PI.max_h) ?? max_h;
 
 -- normalize paramters.
 ground_angle = math.pi / 180 * (ground_angle % 360);
@@ -237,24 +238,24 @@ light_angle = math.pi / 180 * (light_angle % 360);
 light_slope = light_slope / 100;
 rotation = math.pi / 180 * (rotation % 360);
 camera_fov = math.max(camera_fov / 100, 0);
-col = math.floor(col) % 2 ^ 24;
+col = math.floor(0.5 + col) & 0xffffff;
 col_alpha = math.min(math.max(col_alpha / 100, 0), 1);
 alpha = math.min(math.max(alpha / 100, 0), 1);
 front_alpha = math.min(math.max(1 - front_alpha / 100, 0), 1);
 conic_blur = math.max(conic_blur / 100, 0);
 len = math.max(len, 0);
 tip_blur = math.min(math.max(math.floor(0.5 + tip_blur), 0), 2000);
-local blend_mode = ({
+const blend_mode = ({
 	[0] = "none", "add", "sub", "mul", "screen", "overlay",
 	"light", "dark", "brightness", "chroma", "shadow", "light_dark", "diff",
 	[100] = "alpha_add", [101] = "alpha_max", [102] = "alpha_sub", [103] = "alpha_add2", [104] = "rgba_add",
-})[blend] or nil;
+})[blend];
 quality = math.floor((math.max(quality, 1) ^ 0.5 - 1) / 2);
 if obj.getinfo("filter") then
 	max_w = obj.w;
 	max_h = obj.h;
 else
-	local W, H = obj.getinfo("image_max");
+	const W, H = obj.getinfo("image_max");
 	max_w = math.max(math.min(math.floor(max_w), W), obj.w);
 	max_h = math.max(math.min(math.floor(max_h), H), obj.h);
 end
@@ -264,15 +265,15 @@ end
 -- further calculation of parameters.
 if ground_screen or camera_screen then
 	local ox, oy, oz = obj.getvalue("pos");
-	ox, oy, oz = ox + obj.ox, oy + obj.oy, oz + obj.oz;
+	ox += obj.ox; oy += obj.oy; oz += obj.oz;
 	local cx, cy, cz = obj.getvalue("center");
-	cx, cy, cz = cx + obj.cx, cy + obj.cy, cz + obj.cz;
+	cx += obj.cx; cy += obj.cy; cz += obj.cz;
 	local sx, sy, sz = obj.getvalue("scale");
-	sx, sy, sz = sx * obj.sx, sy * obj.sy, sz * obj.sz;
+	sx *= obj.sx; sy *= obj.sy; sz *= obj.sz;
 	local rx, ry, rz = obj.getvalue("angle");
-	rx, ry, rz = rx + obj.rx, ry + obj.ry, rz + obj.rz;
+	rx += obj.rx; ry += obj.ry; rz += obj.rz;
 	rx, ry, rz = 2 * math.pi * ((rx / 360) % 1), 2 * math.pi * ((ry / 360) % 1), 2 * math.pi * ((rz / 360) % 1);
-	local cos_x, sin_x, cos_y, sin_y, cos_z, sin_z =
+	const cos_x, sin_x, cos_y, sin_y, cos_z, sin_z =
 		math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz);
 
 	if ground_screen then
@@ -308,18 +309,18 @@ if ground_screen or camera_screen then
 		end
 	end
 end
-local function normalize(x, y, z)
-	local l = (x ^ 2 + y ^ 2 + z ^ 2) ^ 0.5;
+const function normalize(x, y, z)
+	const l = (x ^ 2 + y ^ 2 + z ^ 2) ^ 0.5;
 	return x / l, y / l, z / l;
 end
-local function cross_prod(x, y, z, X, Y, Z)
+const function cross_prod(x, y, z, X, Y, Z)
 	return y * Z - z * Y, z *X - x * Z, x * Y - y * X;
 end
-local w, h = obj.w, obj.h;
-local cos_rot, sin_rot = math.cos(rotation), math.sin(rotation);
+const w, h = obj.w, obj.h;
+const cos_rot, sin_rot = math.cos(rotation), math.sin(rotation);
 local g_nx, g_ny, g_nz, g_nw = 0, math.cos(ground_angle), math.sin(ground_angle); -- defines the plane of the ground.
 local l_dx, l_dy, l_dz, l_ddx0, l_ddy0, l_ddz0 do -- direction of the light and range of the conic blur.
-	local cos_lit, sin_lit = math.cos(light_angle), math.sin(light_angle);
+	const cos_lit, sin_lit = math.cos(light_angle), math.sin(light_angle);
 	l_dx, l_dy, l_dz = normalize(light_slope, -sin_lit, cos_lit);
 	l_ddy0, l_ddz0 = -- multiply conic_blur / sqrt(2) here.
 		2 ^ -0.5 * conic_blur * cos_lit, 2 ^ -0.5 * conic_blur * sin_lit;
@@ -352,13 +353,13 @@ l_ddx0, l_ddy0, l_ddz0, l_ddx1, l_ddy1, l_ddz1 =
 ---@param z0 number defines the starting point of the line.
 ---@return number? side +1, 0, or -1 representing which side is ray is crossing to the plane, or nil if it is parallel to the plane.
 ---@return number x, number y, number z the crossing point, or nothing when parallel.
-local function plane_line_to_pt(nx, ny, nz, nw, dx, dy, dz, x0, y0, z0)
-	local v0 = nx * x0 + ny * y0 + nz * z0 + nw;
-	local dv = nx * dx + ny * dy + nz * dz;
+const function plane_line_to_pt(nx, ny, nz, nw, dx, dy, dz, x0, y0, z0)
+	const v0 = nx * x0 + ny * y0 + nz * z0 + nw;
+	const dv = nx * dx + ny * dy + nz * dz;
 ---@diagnostic disable-next-line: missing-return-value
 	if dv == 0 then return nil end
-	local t = -v0 / dv;
-	return t == 0 and 0 or t > 0 and 1 or -1,
+	const t = -v0 / dv;
+	return t == 0 ? 0 : t > 0 ? 1 : -1,
 		x0 + t * dx, y0 + t * dy, z0 + t * dz;
 end
 ---orthogonally projects a line onto a plane.
@@ -374,10 +375,10 @@ end
 ---@param z0 number defines the origin of the line.
 ---@return number p_dx, number p_dy, number p_dz the direction of the projected line.
 ---@return number p_x0, number p_y0, number p_z0 the projected origin.
-local function ortho_proj_line(nx, ny, nz, nw, dx, dy, dz, x0, y0, z0)
-	local _, x1, y1, z1 = plane_line_to_pt(nx, ny, nz, nw,
+const function ortho_proj_line(nx, ny, nz, nw, dx, dy, dz, x0, y0, z0)
+	const _, x1, y1, z1 = plane_line_to_pt(nx, ny, nz, nw,
 		nx, ny, nz, x0, y0, z0);
-	local _, x2, y2, z2 = plane_line_to_pt(nx, ny, nz, nw,
+	const __, x2, y2, z2 = plane_line_to_pt(nx, ny, nz, nw,
 		nx, ny, nz, x0 + dx, y0 + dy, z0 + dz);
 	return x2 - x1, y2 - y1, z2 - z1, x1, y1, z1;
 end
@@ -386,11 +387,11 @@ end
 ---@param y number defines a point in object-coordinate.
 ---@param z number defines a point in object-coordinate.
 ---@return number? x, number y the point in camera coordinate. nil if the point is beyond the back side of the camera.
-local function to_camera(x, y, z)
-	local Z = 1 + camera_fov * z / 1024;
+const function to_camera(x, y, z)
+	const Z = 1 + camera_fov * z / 1024;
 ---@diagnostic disable-next-line: missing-return-value
 	if Z <= 0 then return nil end
-	local p = 1 / Z;
+	const p = 1 / Z;
 	return p * x + (1 - p) * camera_pos_x, p * y + (1 - p) * camera_pos_y;
 end
 ---determines the direction to extend to contain backward ray.
@@ -401,36 +402,36 @@ end
 ---@param y number defines the origin of the line.
 ---@param z number defines the origin of the line.
 ---@return number x, number y the extension bound.
-local function to_back_camera(dx, dy, dz, x, y, z)
+const function to_back_camera(dx, dy, dz, x, y, z)
 	if dz == 0 then return 0, 0 end
 	if dz < 0 then dx, dy, dz = -dx, -dy, -dz end
 
 	x, y = x - camera_pos_x, y - camera_pos_y;
 	if camera_fov > 0 then
 		local t = (z + 1024 / camera_fov) / dz;
-		dx, dy = t * dx, t * dy;
+		dx *= t; dy *= t;
 	else
 		if dx ~= 0 then x = 0 end
 		if dy ~= 0 then y = 0 end
 	end
-	x, y = x - dx, y - dy;
+	x -= dx; y -= dy;
 	return
-		x == 0 and 0 or x < 0 and -max_w or max_w,
-		y == 0 and 0 or y < 0 and -max_h or max_h;
+		x == 0 ? 0 : x < 0 ? -max_w : max_w,
+		y == 0 ? 0 : y < 0 ? -max_h : max_h;
 end
 ---calculates the vanishing point of a line.
 ---@param dx number defines the direction of the line.
 ---@param dy number defines the direction of the line.
 ---@param dz number defines the direction of the line.
 ---@return number x, number y one vanishing point, whicn is infinitely far from the camera.
-local function vanishing_pts(dx, dy, dz)
+const function vanishing_pts(dx, dy, dz)
 	if camera_fov <= 0 or dz == 0 then
 		return
-			dx == 0 and 0 or dx < 0 and -max_w or max_w,
-			dy == 0 and 0 or dy < 0 and -max_h or max_h;
+			dx == 0 ? 0 : dx < 0 ? -max_w : max_w,
+			dy == 0 ? 0 : dy < 0 ? -max_h : max_h;
 	else
-		local p = 1024 / (camera_fov * dz);
-		local px, py = p * dx + camera_pos_x, p * dy + camera_pos_y;
+		const p = 1024 / (camera_fov * dz);
+		const px, py = p * dx + camera_pos_x, p * dy + camera_pos_y;
 		return
 			math.min(math.max(px, -max_w), max_w),
 			math.min(math.max(py, -max_h), max_h);
@@ -438,8 +439,8 @@ local function vanishing_pts(dx, dy, dz)
 end
 
 -- backup the current image.
-local cache_name_obj = "cache:GroundShadow2_S/obj";
-if front_alpha > 0 then obj.copybuffer(cache_name_obj, "object") end
+const cache_name_obj = "cache:GroundShadow2_S/obj";
+if front_alpha > 0 then assert(obj.copybuffer(cache_name_obj, "object")) end
 
 -- apply coloring.
 if col_alpha > 0 then
@@ -448,7 +449,7 @@ end
 
 -- apply `len` and `tip_blur`
 if len > 0 then
-	local L, rot = math.min(math.floor(0.5 + len), tip_blur), 180 / math.pi * rotation;
+	const L, rot = math.min(math.floor(0.5 + len), tip_blur), 180 / math.pi * rotation;
 	obj.effect("斜めクリッピング",
 		"中心X", ground_pos_x - (len - L / 2) * sin_rot,
 		"中心Y", ground_pos_y + (len - L / 2) * cos_rot,
@@ -461,30 +462,31 @@ end
 
 -- apply blurring
 if edge_blur > 0 then
-	local i, f = math.modf(edge_blur);
+	const i, f = math.modf(edge_blur);
 	obj.effect("ぼかし", "範囲", i);
 	if f > 0 then
 		obj.setoption("drawtarget", "tempbuffer", obj.w, obj.h);
 		obj.draw(0, 0, 0, 1, 1 - f);
-		local prev_blend = obj.getoption("blend");
+		const prev_blend = obj.getoption("blend");
 		obj.setoption("blend", "rgba_add");
 		obj.effect("ぼかし", "範囲", 1);
 		obj.draw(0, 0, 0, 1, f);
 		obj.setoption("blend", prev_blend);
-		obj.copybuffer("object", "tempbuffer");
+		assert(obj.copybuffer("object", "tempbuffer"));
 	end
 end
 
 -- calculate the bounds.
-local w1, h1, w2, h2, x2, y2, ray_range = obj.w, obj.h, nil, nil, nil, nil, 0 do
+const w1, h1 = obj.w, obj.h;
+local w2, h2, x2, y2, ray_range = nil, nil, nil, nil, 0 do
 	-- determine corners.
 	local corners do
 		local L, T, R, B = -w / 2, -h / 2, w / 2, h / 2;
 		if len > 0 then
 			-- find the minimum rectangle containing area where is not clipped off.
-			local lx, ly = -len * sin_rot, len * cos_rot;
+			const lx, ly = -len * sin_rot, len * cos_rot;
 			if cos_rot ~= 0 then
-				local tan_rot = sin_rot / cos_rot;
+				const tan_rot = sin_rot / cos_rot;
 				local Y1, Y2, Y3, Y4 =
 					(ground_pos_y + ly) - tan_rot * (ground_pos_x + lx - R),
 					(ground_pos_y + ly) - tan_rot * (ground_pos_x + lx - L),
@@ -496,7 +498,7 @@ local w1, h1, w2, h2, x2, y2, ray_range = obj.w, obj.h, nil, nil, nil, nil, 0 do
 				B = math.min(B, math.max(Y2, Y4));
 			end
 			if sin_rot ~= 0 then
-				local cot_rot = cos_rot / sin_rot;
+				const cot_rot = cos_rot / sin_rot;
 				local X1, X2, X3, X4 =
 					(ground_pos_x + lx) - cot_rot * (ground_pos_y + ly - B),
 					(ground_pos_x + lx) - cot_rot * (ground_pos_y + ly - T),
@@ -509,8 +511,8 @@ local w1, h1, w2, h2, x2, y2, ray_range = obj.w, obj.h, nil, nil, nil, nil, 0 do
 			end
 		end
 		if edge_blur > 0 then
-			local sz = math.ceil(edge_blur);
-			L, T, R, B = L - sz, T - sz, R + sz, B + sz;
+			const sz = math.ceil(edge_blur);
+			L -= sz; T -= sz; R += sz; B += sz;
 		end
 		corners = { { L, T }, { R, T }, { R, B }, { L, B } };
 	end
@@ -527,7 +529,7 @@ local w1, h1, w2, h2, x2, y2, ray_range = obj.w, obj.h, nil, nil, nil, nil, 0 do
 		-- };
 
 		-- eight rays to test.
-		local d = 0.41421356237309505; -- tan(pi/8).
+		const d = 0.41421356237309505; -- tan(pi/8).
 		rays = {
 			{ l_dx + l_ddx0 + d * l_ddx1, l_dy + l_ddy0 + d * l_ddy1, l_dz + l_ddz0 + d * l_ddz1 },
 			{ l_dx + d * l_ddx0 + l_ddx1, l_dy + d * l_ddy0 + l_ddy1, l_dz + d * l_ddz0 + l_ddz1 },
@@ -547,19 +549,19 @@ local w1, h1, w2, h2, x2, y2, ray_range = obj.w, obj.h, nil, nil, nil, nil, 0 do
 	-- test rays.
 	local L, T, R, B = nil, nil, nil, nil;
 	for j = 1, 4 do
-		local corner = corners[j];
-		local pt_tail = { plane_line_to_pt(g_nx, g_ny, g_nz, g_nw,
+		const corner = corners[j];
+		const pt_tail = { plane_line_to_pt(g_nx, g_ny, g_nz, g_nw,
 			rays[#rays][1], rays[#rays][2], rays[#rays][3], corner[1], corner[2], 0) };
 		local prev_sgn, l, t, r, b = pt_tail[1], nil, nil, nil, nil;
 		for i = 1, #rays do
-			local ray = rays[i];
+			const ray = rays[i];
 			local X1, Y1, X2, Y2;
-			local pt = i == #rays and pt_tail or
+			const pt = i == #rays ? pt_tail :
 				{ plane_line_to_pt(g_nx, g_ny, g_nz, g_nw,
 					ray[1], ray[2], ray[3], corner[1], corner[2], 0) };
 			if pt[1] == nil or (prev_sgn ~= nil and pt[1] * prev_sgn < 0) then
 				-- overflowing beyond horizon. calcaute the vanishing points.
-				local p_dx, p_dy, p_dz, p_x0, p_y0, p_z0 = ortho_proj_line(g_nx, g_ny, g_nz, g_nw,
+				const p_dx, p_dy, p_dz, p_x0, p_y0, p_z0 = ortho_proj_line(g_nx, g_ny, g_nz, g_nw,
 					ray[1], ray[2], ray[3], corner[1], corner[2], 0);
 				X1, Y1 = vanishing_pts(p_dx, p_dy, p_dz);
 				X2, Y2 = to_back_camera(p_dx, p_dy, p_dz, p_x0, p_y0, p_z0);
@@ -575,17 +577,17 @@ local w1, h1, w2, h2, x2, y2, ray_range = obj.w, obj.h, nil, nil, nil, nil, 0 do
 				end
 				X2, Y2 = X1, Y1;
 			end
-			l, r = math.min(l or X1, X1), math.max(r or X2, X2);
-			t, b = math.min(t or Y1, Y1), math.max(b or Y2, Y2);
+			l, r = math.min(l ?? X1, X1), math.max(r ?? X2, X2);
+			t, b = math.min(t ?? Y1, Y1), math.max(b ?? Y2, Y2);
 			prev_sgn = pt[1];
 		end
 		ray_range = math.max(ray_range, r - l, b - t);
-		L, R = math.min(L or l, l), math.max(R or r, r);
-		T, B = math.min(T or t, t), math.max(B or b, b);
+		L, R = math.min(L ?? l, l), math.max(R ?? r, r);
+		T, B = math.min(T ?? t, t), math.max(B ?? b, b);
 	end
 
 	-- reposition.
-	L, T, R, B = L + pos_x, T + pos_y, R + pos_x, B + pos_y;
+	L += pos_x; T += pos_y; R += pos_x; B += pos_y;
 
 	-- convert to the extension length.
 	L, R = math.ceil(math.max(-L - w / 2, 0)), math.ceil(math.max(R - w / 2, 0));
@@ -611,8 +613,9 @@ end
 -- apply shader.
 obj.setoption("drawtarget", "tempbuffer", w2, h2);
 if alpha > 0 then
-	local ofs_x2, ofs_y2 = w2 / 2 + x2 + pos_x, h2 / 2 + y2 + pos_y;
-	local N, alpha1 = math.min(quality, math.ceil((ray_range - 1) / 2)), alpha;
+	const ofs_x2, ofs_y2, N = w2 / 2 + x2 + pos_x, h2 / 2 + y2 + pos_y,
+		math.min(quality, math.ceil((ray_range - 1) / 2));
+	local alpha1 = alpha;
 	if N > 0 then
 		l_ddx0, l_ddy0, l_ddz0, l_ddx1, l_ddy1, l_ddz1 =
 			l_ddx0 / N, l_ddy0 / N, l_ddz0 / N,
@@ -627,7 +630,7 @@ if alpha > 0 then
 	obj.pixelshader("proj_blur", "tempbuffer", "object",
 	{
 		w1, h1; w1 / 2 - ofs_x2, h1 / 2 - ofs_y2;
-		camera_pos_x + ofs_x2, camera_pos_y + ofs_y2, camera_fov > 0 and -1024 / camera_fov or 0;
+		camera_pos_x + ofs_x2, camera_pos_y + ofs_y2, camera_fov > 0 ? -1024 / camera_fov : 0;
 		alpha1;
 		g_nx, g_ny, g_nz, g_nw - g_nx * ofs_x2 - g_ny * ofs_y2;
 		l_dx, l_dy, l_dz; N;
@@ -636,13 +639,13 @@ if alpha > 0 then
 end
 
 -- adjust the center.
-obj.cx, obj.cy = obj.cx + x2, obj.cy + y2;
+obj.cx += x2; obj.cy += y2;
 
 if draw then
 	-- draw only the shadow.
-	obj.copybuffer("object", "tempbuffer");
+	assert(obj.copybuffer("object", "tempbuffer"));
 	obj.setoption("drawtarget", "framebuffer");
-	local prev_blend = obj.getoption("blend");
+	const prev_blend = obj.getoption("blend");
 	if blend_mode ~= nil then
 		obj.setoption("blend", blend_mode, "force");
 	end
@@ -657,10 +660,10 @@ end
 
 if front_alpha > 0 then
 	-- combine the images.
-	obj.copybuffer("object", cache_name_obj);
-	local prev_blend = obj.getoption("blend");
+	assert(obj.copybuffer("object", cache_name_obj));
+	const prev_blend = obj.getoption("blend");
 	obj.setoption("blend", "none");
 	obj.draw(x2, y2, 0, 1, front_alpha);
 	obj.setoption("blend", prev_blend);
 end
-obj.copybuffer("object", "tempbuffer");
+assert(obj.copybuffer("object", "tempbuffer"));
