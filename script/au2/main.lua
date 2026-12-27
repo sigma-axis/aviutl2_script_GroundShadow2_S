@@ -264,6 +264,64 @@ end
 
 -- further calculation of parameters.
 if ground_screen or camera_screen then
+	-- take group control into account.
+	const group_layer = obj.getoption("group_info", 0);
+	if group_layer >= obj.effect_layer then
+		const groups = {};
+		local depth, layer = 1, group_layer;
+		repeat
+			groups[depth] = layer;
+			layer = obj.getoption("group_info", depth);
+			depth += 1;
+		until layer < obj.effect_layer;
+
+		local camera_pos_z = 0;
+		for i = depth - 1, 1, -1 do
+			const l = groups[i];
+			const X, Y, Z, S =
+				tonumber(obj.getvalue(l, "グループ制御", "X")) ?? 0,
+				tonumber(obj.getvalue(l, "グループ制御", "Y")) ?? 0,
+				tonumber(obj.getvalue(l, "グループ制御", "Z")) ?? 0,
+				(tonumber(obj.getvalue(l, "グループ制御", "拡大率")) ?? 100) / 100;
+			const rx, ry, rz =
+				2 * math.pi * (((tonumber(obj.getvalue(l, "グループ制御", "X軸回転")) ?? 0) / 360) % 1),
+				2 * math.pi * (((tonumber(obj.getvalue(l, "グループ制御", "Y軸回転")) ?? 0) / 360) % 1),
+				2 * math.pi * (((tonumber(obj.getvalue(l, "グループ制御", "Z軸回転")) ?? 0) / 360) % 1);
+			const c_x, s_x, c_y, s_y, c_z, s_z =
+				math.cos(rx) / S, math.sin(rx) / S,
+				math.cos(ry) / S, math.sin(ry) / S,
+				math.cos(rz) / S, math.sin(rz) / S;
+
+			if ground_screen then
+				local x, y, z = ground_pos_x, ground_pos_y, ground_pos_z;
+				if S == 0 then x, y, z = 0, 0, 0;
+				else
+					x -= X; y -= Y; z -= Z;
+					y, z = c_x * y + s_x * z, -s_x * y + c_x * z;
+					z, x = c_y * z + s_y * x, -s_y * z + c_y * x;
+					x, y = c_z * x + s_z * y, -s_z * x + c_z * y;
+				end
+				ground_pos_x, ground_pos_y, ground_pos_z = x, y, z;
+			end
+			if camera_screen then
+				local x, y, z = camera_pos_x, camera_pos_y, camera_pos_z;
+				if S == 0 then x, y, z = 0, 0, 0;
+				else
+					x -= X; y -= Y; z -= Z;
+					y, z = c_x * y + s_x * z, -s_x * y + c_x * z;
+					z, x = c_y * z + s_y * x, -s_y * z + c_y * x;
+					x, y = c_z * x + s_z * y, -s_z * x + c_z * y;
+				end
+				camera_pos_x, camera_pos_y, camera_pos_z = x, y, z;
+			end
+		end
+		if camera_screen then
+			const r = 1 + camera_pos_z / 1024;
+			camera_pos_x /= r; camera_pos_y /= r;
+		end
+	end
+
+	-- adjust by local coordinate.
 	local ox, oy, oz = obj.getvalue("pos");
 	ox += obj.ox; oy += obj.oy; oz += obj.oz;
 	local cx, cy, cz = obj.getvalue("center");
@@ -277,36 +335,38 @@ if ground_screen or camera_screen then
 		math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz);
 
 	if ground_screen then
-		if sx == 0 or sy == 0 or sz == 0 then
-			ground_pos_x, ground_pos_y, ground_pos_z = 0, 0, 0;
+		local x, y, z = ground_pos_x, ground_pos_y, ground_pos_z;
+		if sx == 0 or sy == 0 or sz == 0 then x, y, z = 0, 0, 0;
 		else
-			local x, y, z = ground_pos_x - ox, ground_pos_y - oy, ground_pos_z - oz;
+			if group_layer == 0 and obj.getoption("camera_mode") == 0 then
+				const r = 1 + ground_pos_z / 1024;
+				ox *= r; oy *= r;
+			end
+			x -= ox; y -= oy; z -= oz;
 			y, z = cos_x * y + sin_x * z, -sin_x * y + cos_x * z;
 			z, x = cos_y * z + sin_y * x, -sin_y * z + cos_y * x;
 			x, y = cos_z * x + sin_z * y, -sin_z * x + cos_z * y;
 			x, y, z = x / sx, y / sy, z / sz;
 			x, y, z = x + cx, y + cy, z + cz;
-
-			ground_pos_x, ground_pos_y, ground_pos_z = x, y, z;
 		end
+		ground_pos_x, ground_pos_y, ground_pos_z = x, y, z;
 	end
 	if camera_screen then
 		local nx, ny, nz = sin_y + cos_y, 0, cos_y - sin_y;
 		ny, nz = cos_x * ny - sin_x * nz, sin_x * ny + cos_x * nz;
 
+		local x, y = camera_pos_x, camera_pos_y;
 		if sx == 0 or sy == 0 or sz == 0 or nz == 0 then
-			camera_pos_x, camera_pos_y, camera_fov = 0, 0, 0;
+			x, y, camera_fov = 0, 0, 0;
 		else
-			local x, y, z = camera_pos_x - ox, camera_pos_y - oy, 0;
-			z = -(nx * x + ny * y) / nz;
+			x -= ox; y -= oy; local z = -(nx * x + ny * y) / nz;
 			y, z = cos_x * y + sin_x * z, -sin_x * y + cos_x * z;
 			z, x = cos_y * z + sin_y * x, -sin_y * z + cos_y * x;
 			x, y = cos_z * x + sin_z * y, -sin_z * x + cos_z * y;
 			x, y, z = x / sx, y / sy, z / sz;
 			x, y, z = x + cx, y + cy, z + cz;
-
-			camera_pos_x, camera_pos_y = x, y;
 		end
+		camera_pos_x, camera_pos_y = x, y;
 	end
 end
 const function normalize(x, y, z)
