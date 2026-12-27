@@ -66,11 +66,11 @@
 
 ### For non-Japanese speaking users of AviUtl ExEdit2
 
-You may be able to find language translation file for this script / plugin from [this repository](https://github.com/sigma-axis/aviutl2_translations_sigma-axis).
+You may be able to find a language translation file for this script in [this repository](https://github.com/sigma-axis/aviutl2_translations_sigma-axis).
 
-Translation files enable names, parameters and commands of the scripts / plugins to be displayed in other languages.
+Translation files enable the names and parameters of the scripts / filters to be displayed in other languages.
 
-Although, usage documentations for this script / plugin in languages other than Japanese are not available now.
+However, usage documentation for this script in languages other than Japanese is not currently available.
 
 ##  パラメタの説明
 
