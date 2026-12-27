@@ -39,5 +39,8 @@ float4 proj_blur(float4 pos : SV_Position) : SV_Target
 			color += l.z == 0 ? 0 : pick_color(XY - (Z / l.z) * l.xy);
 		}
 	}
-	return saturate(alpha1 * color);
+	color *= alpha1;
+	color.a = saturate(color.a);
+	color.rgb = clamp(color.rgb, 0, color.a);
+	return color;
 }

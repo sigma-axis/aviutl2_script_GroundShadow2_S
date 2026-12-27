@@ -65,7 +65,7 @@ local col = 0x000000
 ---$track:影色強さ, min = 0, max = 100, step = 0.01
 local col_alpha = 100
 
----$track:影の濃さ, min = 0, max = 100, step = 0.01
+---$track:影の濃さ, min = 0, max = 3200, step = 0.01, scale = 0.03125
 local alpha = 50
 
 ---$track:前景透明度, min = 0, max = 100, step = 0.01
@@ -240,7 +240,7 @@ rotation = math.pi / 180 * (rotation % 360);
 camera_fov = math.max(camera_fov / 100, 0);
 col = math.floor(0.5 + col) & 0xffffff;
 col_alpha = math.min(math.max(col_alpha / 100, 0), 1);
-alpha = math.min(math.max(alpha / 100, 0), 1);
+alpha = math.min(math.max(alpha / 100, 0), 32);
 front_alpha = math.min(math.max(1 - front_alpha / 100, 0), 1);
 conic_blur = math.max(conic_blur / 100, 0);
 len = math.max(len, 0);
@@ -679,15 +679,14 @@ if alpha > 0 then
 		math.min(quality, math.ceil((ray_range - 1) / 2));
 	local alpha1 = alpha;
 	if N > 0 then
-		l_ddx0, l_ddy0, l_ddz0, l_ddx1, l_ddy1, l_ddz1 =
-			l_ddx0 / N, l_ddy0 / N, l_ddz0 / N,
-			l_ddx1 / N, l_ddy1 / N, l_ddz1 / N;
+		l_ddx0 /= N; l_ddy0 /= N; l_ddz0 /= N;
+		l_ddx1 /= N; l_ddy1 /= N; l_ddz1 /= N;
 		local cnt = 0;
 		for x = 1, N - 1 do
-			cnt = cnt + math.floor((N ^ 2 - x ^ 2) ^ 0.5);
+			cnt += math.floor((N ^ 2 - x ^ 2) ^ 0.5);
 		end
 		cnt = 4 * (cnt + N) + 1; -- number of rays to sum up.
-		alpha1 = alpha1 / cnt;
+		alpha1 /= cnt;
 	end
 	obj.pixelshader("proj_blur", "tempbuffer", "object",
 	{
