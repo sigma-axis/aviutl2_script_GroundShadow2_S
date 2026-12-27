@@ -214,7 +214,7 @@ local function GroundShadow2_S(ground_angle, light_angle, light_slope, rotation,
 	camera_fov = math.max(camera_fov / 100, 0);
 	col = math.floor(col) % 2 ^ 24;
 	col_alpha = math.min(math.max(col_alpha / 100, 0), 1);
-	alpha = math.min(math.max(alpha / 100, 0), 1);
+	alpha = math.min(math.max(alpha / 100, 0), 32);
 	front_alpha = math.min(math.max(1 - front_alpha / 100, 0), 1);
 	conic_blur = math.max(conic_blur / 100, 0);
 	len = math.max(len, 0)
