@@ -248,6 +248,7 @@ local function GroundShadow2_S(ground_angle, light_angle, light_slope, rotation,
 			math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz);
 
 		if ground_screen then
+			rotation = rotation - rz;
 			if sx == 0 or sy == 0 or sz == 0 then
 				ground_pos[1], ground_pos[2], ground_pos[3] = 0, 0, 0;
 			else

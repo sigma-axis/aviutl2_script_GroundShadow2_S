@@ -293,6 +293,7 @@ if ground_screen or camera_screen then
 				math.cos(rz) / S, math.sin(rz) / S;
 
 			if ground_screen then
+				rotation -= rz;
 				local x, y, z = ground_pos_x, ground_pos_y, ground_pos_z;
 				if S == 0 then x, y, z = 0, 0, 0;
 				else
@@ -335,6 +336,7 @@ if ground_screen or camera_screen then
 		math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz);
 
 	if ground_screen then
+		rotation -= rz;
 		local x, y, z = ground_pos_x, ground_pos_y, ground_pos_z;
 		if sx == 0 or sy == 0 or sz == 0 then x, y, z = 0, 0, 0;
 		else
