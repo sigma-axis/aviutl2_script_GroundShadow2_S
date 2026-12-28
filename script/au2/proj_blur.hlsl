@@ -40,7 +40,6 @@ float4 proj_blur(float4 pos : SV_Position) : SV_Target
 		}
 	}
 	color *= alpha1;
-	color.a = saturate(color.a);
-	color.rgb = clamp(color.rgb, 0, color.a);
+	color /= max(1, color.a);
 	return color;
 }
